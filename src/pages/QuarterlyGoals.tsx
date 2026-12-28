@@ -42,7 +42,7 @@ export function QuarterlyGoals() {
   const [confirmingDelete, setConfirmingDelete] = useState(false)
 
   const quarterGoals = useCurrentQuarterGoals()
-  const annualGoals = useAnnualGoals()
+  const annualGoals = useAnnualGoals(new Date().getFullYear())
   const areas = useAreas()
   const createGoal = useCreateGoal()
   const updateGoalStatus = useUpdateGoalStatus()

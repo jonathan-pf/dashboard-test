@@ -8,6 +8,7 @@ const GOAL_VIEWS = [
   { to: '/goals/this-quarter', label: 'This Quarter' },
   { to: '/goals/next-quarter', label: 'Next Quarter' },
   { to: '/goals/this-year', label: 'This Year' },
+  { to: '/goals/next-year', label: 'Next Year' },
 ]
 
 // Shared strip of links between the goal views so every page can jump

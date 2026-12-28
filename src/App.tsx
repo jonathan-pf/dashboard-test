@@ -43,10 +43,11 @@ function App() {
           <Route path="/goals" element={<Goals />} />
           <Route path="/goals/this-month" element={<MonthlyGoals />} />
           <Route path="/goals/this-quarter" element={<QuarterlyGoals />} />
-          <Route path="/goals/this-year" element={<AnnualGoals />} />
+          <Route path="/goals/this-year" element={<AnnualGoals key="this-year" />} />
           <Route path="/goals/next-week" element={<NextWeekGoals />} />
           <Route path="/goals/next-month" element={<NextMonthGoals />} />
           <Route path="/goals/next-quarter" element={<NextQuarterGoals />} />
+          <Route path="/goals/next-year" element={<AnnualGoals key="next-year" yearOffset={1} />} />
           <Route path="/ideas" element={<Ideas />} />
           <Route path="/ideas/revelations" element={<Revelations />} />
           <Route path="/ideas/cruxes" element={<Cruxes />} />

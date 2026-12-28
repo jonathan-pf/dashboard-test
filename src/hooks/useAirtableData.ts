@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { getAnnualGoalYear } from '@/utils/goals'
 import { db, getCurrentWeek, getLastWeek, getNextWeek } from '@/db'
 import { syncService } from '@/services/sync'
 import type {
@@ -648,10 +649,15 @@ export function useCurrentMonthGoals() {
   }, [])
 }
 
-export function useAnnualGoals() {
+// Live annual goals up to and including `year`, so goals planned for later
+// years don't show up as reference for the current period.
+export function useAnnualGoals(year: number) {
   return useLiveQuery(
-    () => db.goals.filter((g) => g.type === 'Annual' && g.status === 'Live').toArray(),
-    []
+    () =>
+      db.goals
+        .filter((g) => g.type === 'Annual' && g.status === 'Live' && getAnnualGoalYear(g) <= year)
+        .toArray(),
+    [year]
   )
 }
 

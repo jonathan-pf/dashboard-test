@@ -11,9 +11,15 @@ import {
   useCurrentWeek,
 } from '@/hooks/useAirtableData'
 import { NoteIndicator } from '@/components/widgets/NoteIndicator'
+import { getAnnualGoalYear } from '@/utils/goals'
 import type { LocalGoalsRecord } from '@/types/airtable'
 
-export function AnnualGoals() {
+interface AnnualGoalsProps {
+  // 0 = this year, 1 = next year
+  yearOffset?: number
+}
+
+export function AnnualGoals({ yearOffset = 0 }: AnnualGoalsProps) {
   const [showAddForm, setShowAddForm] = useState(false)
   const [goalName, setGoalName] = useState('')
   const [goalAreaId, setGoalAreaId] = useState<string>('')
@@ -36,16 +42,12 @@ export function AnnualGoals() {
   const deleteGoal = useDeleteGoal()
   const updateGoalConfidence = useUpdateGoalConfidence()
 
-  // Get current year for filtering
-  const now = new Date()
-  const currentYear = now.getFullYear()
+  const year = new Date().getFullYear() + yearOffset
 
-  // Filter annual goals to current year only
-  const annualGoals = allGoals?.filter((g) => {
-    if (g.type !== 'Annual') return false
-    const createdDate = new Date(g.createdTime)
-    return createdDate.getFullYear() === currentYear
-  }) ?? []
+  // Filter annual goals to the displayed year only
+  const annualGoals = allGoals?.filter(
+    (g) => g.type === 'Annual' && getAnnualGoalYear(g) === year
+  ) ?? []
 
   const completedAnnual = annualGoals.filter((g) => g.status === 'Success')
 
@@ -177,11 +179,13 @@ export function AnnualGoals() {
       name: goalName.trim(),
       type: 'Annual',
       status: 'Live',
-      weekId: currentWeek?.id ?? null,
+      // Future goals aren't linked to this week, so they stay off the weekly page
+      weekId: yearOffset === 0 ? currentWeek?.id ?? null : null,
       areaId: goalAreaId || null,
       initialConfidence: confidence,
       currentConfidence: confidence,
-      deadline: null,
+      // The deadline is what places a goal in a year other than the one it was created in
+      deadline: yearOffset === 0 ? null : `${year}-12-31`,
       notes: null,
     })
 
@@ -296,13 +300,13 @@ export function AnnualGoals() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold text-slate-900">{currentYear} Goals</h2>
+      <h2 className="text-2xl font-bold text-slate-900">{year} Goals</h2>
       <GoalsNav />
 
       {/* Annual Goals */}
       <div className="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-semibold text-slate-900">{currentYear} Goals</h3>
+          <h3 className="font-semibold text-slate-900">{year} Goals</h3>
           <span className="text-sm text-slate-500">
             {completedAnnual.length} / {annualGoals.length}
           </span>
@@ -346,14 +350,14 @@ export function AnnualGoals() {
 
         {annualGoals.length === 0 && (
           <div className="text-center py-4 text-slate-400">
-            No goals for {currentYear}
+            No goals for {year}
           </div>
         )}
       </div>
 
       {/* Add Goal Form */}
       <div className="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
-        <h3 className="font-semibold text-slate-900 mb-4">Add Annual Goal</h3>
+        <h3 className="font-semibold text-slate-900 mb-4">Add {year} Goal</h3>
 
         {showAddForm ? (
           <div className="space-y-4">
@@ -423,7 +427,7 @@ export function AnnualGoals() {
             onClick={() => setShowAddForm(true)}
             className="w-full py-3 bg-blue-50 text-blue-600 rounded-lg font-medium hover:bg-blue-100 transition-colors"
           >
-            + Add Annual Goal
+            + Add {year} Goal
           </button>
         )}
       </div>
